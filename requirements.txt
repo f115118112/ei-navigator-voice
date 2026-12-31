@@ -1,0 +1,6 @@
+flask>=3.0
+requests>=2.31
+# 朗讀 AI 回覆（文字轉語音，不需金鑰）
+edge-tts>=7.0
+# 部署到 Linux 雲端主機時用 gunicorn 執行（Windows 不需要）
+gunicorn>=22.0; sys_platform != "win32"

@@ -1,0 +1,21 @@
+# 金鑰檔，絕對不要上傳
+.env
+.env.*
+!.env.example
+
+# 對話紀錄
+紀錄.log
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 系統雜檔
+node_modules/
+.DS_Store
+Thumbs.db
+
+# 改版前的備份
+備份-加語音前/
