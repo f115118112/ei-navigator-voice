@@ -142,6 +142,9 @@ def rate_limited(ip: str) -> bool:
         return len(recent) > RATE_LIMIT_PER_MIN
 
 
+# 共用連線：不用每次都重新和模型服務建立加密連線，每次請求可省下一些時間
+http = requests.Session()
+
 # 最近成功回答的備用模型
 _last_good = {"model": "", "until": 0.0}
 _last_good_lock = threading.Lock()
@@ -199,10 +202,16 @@ def stt():
     ]}]
     t0 = time.time()
     status, detail = 502, "連不到語音辨識服務"
+    payload = {"messages": messages, "stream": False}
+    if IS_GEMINI:
+        payload["reasoning_effort"] = "minimal"  # 聽寫不需要思考
     for model in [STT_MODEL] + [m for m in FALLBACKS if m != STT_MODEL]:
         try:
-            r = requests.post(BASE_URL + "/chat/completions", headers=headers, timeout=(10, WAIT_SECONDS),
-                              json={"model": model, "messages": messages, "stream": False})
+            r = http.post(BASE_URL + "/chat/completions", headers=headers, timeout=(10, WAIT_SECONDS),
+                          json=dict(payload, model=model))
+            if r.status_code == 400 and "reasoning" in r.text.lower() and payload.pop("reasoning_effort", None):
+                r = http.post(BASE_URL + "/chat/completions", headers=headers, timeout=(10, WAIT_SECONDS),
+                              json=dict(payload, model=model))
         except requests.RequestException as e:
             log(f"語音辨識 {model} 連線失敗：{type(e).__name__}")
             continue
@@ -275,7 +284,8 @@ def chat():
     if TOOLS_ON and isinstance(body.get("tools"), list) and body["tools"]:
         base_body["tools"] = body["tools"]
     if REASONING and REASONING != "off":
-        base_body["reasoning_effort"] = REASONING
+        # 用說的提問要快，思考量降到最低
+        base_body["reasoning_effort"] = "minimal" if body.get("voice") is True and IS_GEMINI else REASONING
 
     # 主模型試 2 次，還是忙碌就依序換備用模型；最近有備用模型成功過就先用它
     plan = [MODEL, MODEL] + FALLBACKS
@@ -300,7 +310,7 @@ def chat():
         used_model = plan[i]
         payload = dict(base_body, model=used_model)
         try:
-            upstream = requests.post(
+            upstream = http.post(
                 BASE_URL + "/chat/completions",
                 headers=headers,
                 json=payload,
@@ -387,6 +397,19 @@ def chat():
     if used_model != MODEL:
         out.headers["X-Model-Used"] = used_model
     return out
+
+
+@app.post("/api/timing")
+def timing():
+    """網頁回報「說完話到看見回答」花了幾毫秒，寫進紀錄檔。"""
+    if rate_limited("timing:" + client_ip()):
+        return error(429, "太頻繁了")
+    body = request.get_json(silent=True)
+    ms = body.get("ms") if isinstance(body, dict) else None
+    if isinstance(ms, bool) or not isinstance(ms, (int, float)) or not 0 < ms < 300000:
+        return error(400, "格式錯誤")
+    log(f"★ 說完話到看見回答：{ms / 1000:.1f} 秒")
+    return jsonify({"ok": True})
 
 
 @app.get("/")
