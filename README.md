@@ -6,8 +6,7 @@
 
 ## Demo Video
 
-<!-- TODO: replace both VIDEO_IDs and the length -->
-[![Watch the demo video](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
+[![Watch the demo video (2 min 28 s)](https://img.youtube.com/vi/9WyCEI_mDTY/hqdefault.jpg)](https://www.youtube.com/watch?v=9WyCEI_mDTY)
 
 The voice that reads the answers is synthetic (edge-tts).
 
