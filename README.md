@@ -79,9 +79,8 @@ The first version was also too slow: 14 to 27 seconds from sending the recording
 
 ## 4. Results
 
-<!-- TODO: add how many spoken questions were written down correctly, and the result with background noise -->
 - **What works well**: in my test, six spoken questions about clinics all got an answer. Each one went through speech-to-text, a clinic search and a written reply. When one answer was not what I asked for, I corrected it by voice and the next answer was right.
-- **What does not work yet, and why**: The clinics are demo data, not real ones. The microphone needs `localhost` or https, so voice does not work on a phone over plain Wi-Fi http. Very short recordings of 2 to 4 seconds sometimes come back with no text, and then the app asks the parent to say it again.
+- **What does not work yet, and why**: The clinics are demo data, not real ones. The microphone needs `localhost` or https, so voice does not work on a phone over plain Wi-Fi http. Speech-to-text sometimes mishears similar sounds: "等候最短" (shortest wait) was once written as "等候這段", although the answer was still right. Very short recordings of 2 to 4 seconds sometimes come back with no text, and then the app asks the parent to say it again.
 - **Speed**: about 9 s on average from the end of speech to the first words of the answer on screen (6.5 to 11.3 s, six questions that needed a clinic search). This includes the 1.5 s pause that tells the app the parent has finished.
 - **What I would add next**: real clinic data from a public source, an https deployment for phones, and a hands-free mode that listens again after each answer
 
