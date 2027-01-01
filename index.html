@@ -214,7 +214,7 @@ dl.facts dd { font-variant-numeric: tabular-nums; }
 .msg-actions button { border: 1px solid var(--blue); color: var(--blue-deep); background: var(--surface); border-radius: 8px; padding: 6px 14px; font-size: 14px; font-weight: 500; }
 .starters { display: flex; flex-wrap: wrap; gap: 8px; }
 .composer { display: flex; gap: 8px; align-items: flex-end; }
-.composer textarea { flex: 1; resize: none; min-height: 48px; max-height: 140px; border: 2px solid var(--ink); border-radius: 12px; padding: 11px 14px; background: var(--surface); line-height: 1.5; font-size: 15px; }
+.composer textarea { flex: 1; resize: none; overflow-y: hidden; min-height: 48px; max-height: 140px; border: 2px solid var(--ink); border-radius: 12px; padding: 11px 14px; background: var(--surface); line-height: 1.5; font-size: 15px; }
 .composer textarea:focus { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
 .composer .btn-primary { flex: none; width: 76px; }
 /* 語音輸入：--level 是目前音量（0–1），錄音時外圈跟著聲音變大 */
@@ -1100,7 +1100,7 @@ dl.facts dd { font-variant-numeric: tabular-nums; }
     var t = e.target.closest("[data-chat-fav]");
     if (t) toggleFav(Number(t.dataset.chatFav));
   });
-  function autoGrow() { var t = $("ai-input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
+  function autoGrow() { var t = $("ai-input"); t.style.height = "auto"; var h = t.scrollHeight + t.offsetHeight - t.clientHeight; t.style.height = Math.min(h, 140) + "px"; t.style.overflowY = h > 140 ? "auto" : "hidden"; }
   $("ai-input").addEventListener("input", autoGrow);
   $("ai-input").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(min-width: 641px)").matches) { e.preventDefault(); sendAi(this.value); }
